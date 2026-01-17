@@ -25,36 +25,24 @@ df = cargar_datos()
 #df2 = pd.DataFrame(data=app.resumen_por_tipo(df))
 #print(df2.head())
 d = resumen_por_tipo(df).to_dict()
-d2 = [[k, v] for k, v in d.items()]
-#print(d2)
+d2 = [{"name": k, "y": v} for k, v in d.items()]
 
 c = {
-"plotOptions": {
-        "pie": {
-            "dataLabels": {
-                "enabled": True,
-                "distance": -50,
-                "style": {
-                    "fontWeight": 'bold',
-                    "color": 'white'
-                }
-            },
-            "center": ['50%', '75%']
-        }
-    },
-    "series":[{
-       "type": "pie",
+    "series": [{
+        "type": "pie",
         "data": d2
     }]
 }
 
-#print(json.dumps(c, indent=2))
+print(json.dumps(c, indent=2))
 
 options = HighchartsOptions.from_dict(c)
 
 donut_chart = Chart.from_options(options)
 h = "\n".join(donut_chart.get_script_tags())
-print(f"<!DOCTYPE html><html><head>{h}<script>{donut_chart.to_js_literal()}</script></head><body></body></html>")
+with open("donut_chart.html", "w") as f:
+    f.write(f"<!DOCTYPE html><html><head>{h}<script>{donut_chart.to_js_literal()}</script></head><body></body></html>")
+
 
 #my_chart = Chart.from_pandas(df2)
 #print(my_chart.to_js_literal())
