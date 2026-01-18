@@ -5,6 +5,9 @@ from highcharts_core.options import HighchartsOptions
 
 #import app
 from highcharts_core.chart import Chart
+from streamlit import container
+
+
 def resumen_por_tipo(df):
     return df.groupby("Tipo")["Importe"].sum()
 
@@ -28,20 +31,25 @@ d = resumen_por_tipo(df).to_dict()
 d2 = [{"name": k, "y": v} for k, v in d.items()]
 
 c = {
+    "chart": {
+        "renderTo": "container",
+    },
     "series": [{
         "type": "pie",
         "data": d2
     }]
 }
 
-print(json.dumps(c, indent=2))
+#print(json.dumps(c, indent=2))
 
-options = HighchartsOptions.from_dict(c)
+options: HighchartsOptions = HighchartsOptions.from_dict(c)
 
-donut_chart = Chart.from_options(options)
+
+donut_chart: Chart = Chart.from_options(options)
+donut_chart.container = 'container'
 h = "\n".join(donut_chart.get_script_tags())
 with open("donut_chart.html", "w") as f:
-    f.write(f"<!DOCTYPE html><html><head>{h}<script>{donut_chart.to_js_literal()}</script></head><body></body></html>")
+    f.write(f"<!DOCTYPE html><html><head>{h}<script>{donut_chart.to_js_literal()}</script></head><body><div id='container'></div></body></html>")
 
 
 #my_chart = Chart.from_pandas(df2)
